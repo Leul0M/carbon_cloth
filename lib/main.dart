@@ -1,11 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'state/app_state.dart';
 import 'screens/main_navigation_screen.dart';
 
-void main() {
+Future<void> main() async {
+  // Ensure Flutter bindings are initialised before loading assets
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Load environment variables from the bundled .env asset
+  await dotenv.load(fileName: '.env');
+
+  final appState = AppState();
+  // Kick off the API request before the first frame renders
+  appState.fetchProducts();
+
   runApp(
     AppStateProvider(
-      notifier: AppState(),
+      notifier: appState,
       child: const MyApp(),
     ),
   );
