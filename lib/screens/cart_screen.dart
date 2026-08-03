@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/app_controller.dart';
+import 'checkout_success_dialog.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -345,145 +346,25 @@ class CartScreen extends StatelessWidget {
           // Place Order Button
           GestureDetector(
             onTap: () {
-              // Show beautiful order confirmation
-              showGeneralDialog(
+              final double finalTotal = controller.total;
+              final double savedCo2 = controller.cartItems.fold(
+                0.0,
+                (sum, item) => sum + (item.product.rating * 0.4 * item.quantity),
+              );
+
+              // Show beautiful order confirmation with custom animation
+              showDialog(
                 context: context,
                 barrierDismissible: false,
-                barrierLabel: 'Checkout Success',
-                transitionDuration: const Duration(milliseconds: 300),
-                pageBuilder: (context, anim1, anim2) => const SizedBox.shrink(),
-                transitionBuilder: (context, anim1, anim2, child) {
-                  final double cur = anim1.value;
-                  return Transform.scale(
-                    scale: 0.8 + 0.2 * cur,
-                    child: Opacity(
-                      opacity: cur,
-                      child: Dialog(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-                        elevation: 10,
-                        backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-                        child: Container(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Eco Checkmark Icon Badge
-                              Container(
-                                width: 72,
-                                height: 72,
-                                decoration: BoxDecoration(
-                                  color: Colors.green.shade50,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.green.shade300, width: 2),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.green.withOpacity(0.15),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: const Center(
-                                  child: Icon(Icons.check, color: Colors.green, size: 40),
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              Text(
-                                'Order Placed!',
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Inter',
-                                  color: theme.textTheme.titleLarge?.color,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Thank you for choosing circular fashion.',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: theme.hintColor,
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                              
-                              // Carbon Offset Certificate Card
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: isDark ? Colors.grey.shade900 : const Color(0xFFF4FBF7),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: isDark ? Colors.green.shade900.withOpacity(0.4) : Colors.green.shade100,
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Icon(Icons.eco, color: Colors.green.shade600, size: 20),
-                                        const SizedBox(width: 8),
-                                        const Text(
-                                          'Offset Certificate',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
-                                            color: Colors.green,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Divider(color: isDark ? Colors.grey.shade900 : Colors.green.shade100, height: 1),
-                                    const SizedBox(height: 12),
-                                    _buildCertificateRow(context, 'Total Paid', '\$${controller.total.toStringAsFixed(2)}'),
-                                    const SizedBox(height: 8),
-                                    _buildCertificateRow(context, 'CO2 Offset', '2.4 kg'),
-                                    const SizedBox(height: 8),
-                                    _buildCertificateRow(context, 'Project Supported', 'Rainforest Preservation'),
-                                    const SizedBox(height: 8),
-                                    _buildCertificateRow(context, 'Impact Status', 'Verified Carbon Standard (VCS)', isGreen: true),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                              
-                              // Back to Home Button
-                              SizedBox(
-                                width: double.infinity,
-                                height: 50,
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.green.shade800,
-                                    foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    elevation: 0,
-                                  ),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                    controller.clearCart();
-                                    controller.changeTab(0);
-                                  },
-                                  child: const Text(
-                                    'Back to Catalog',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                builder: (context) => CheckoutSuccessDialog(
+                  totalAmount: finalTotal,
+                  co2Saved: savedCo2,
+                  onDismiss: () {
+                    Navigator.pop(context);
+                    controller.clearCart();
+                    controller.changeTab(0);
+                  },
+                ),
               );
             },
             child: Container(

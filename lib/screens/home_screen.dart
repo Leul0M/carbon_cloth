@@ -256,7 +256,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
 
                   // ── Error banner ─────────────────────────────────────────
-                  if (controller.hasError && !controller.hasProducts)
+                  if (controller.hasError)
                     _buildErrorBanner(controller, isDark),
 
                   // ── Loading skeleton grid ────────────────────────────────
