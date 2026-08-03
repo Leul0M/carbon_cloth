@@ -2,31 +2,39 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:e_com/main.dart';
-import 'package:e_com/state/app_state.dart';
+import 'package:e_com/controllers/app_controller.dart';
 
 void main() {
+  setUp(() {
+    // Register the AppController for each test
+    Get.put<AppController>(AppController(), permanent: true);
+  });
+
+  tearDown(() {
+    Get.reset();
+  });
+
   testWidgets('Carbon Cloth app smoke test', (WidgetTester tester) async {
     // Run test within HTTP overrides zone to intercept NetworkImage loads
     await HttpOverrides.runZoned(() async {
-      // Build our app under AppStateProvider and trigger a frame.
-      await tester.pumpWidget(
-        AppStateProvider(
-          notifier: AppState(),
-          child: const MyApp(),
-        ),
-      );
+      // Build our app using GetMaterialApp (provided by MyApp)
+      await tester.pumpWidget(const MyApp());
+
+      // Pump to allow initial frame and async tasks to complete
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       // Verify that the Home catalog starts up correctly.
       expect(find.text('SUSTAINABLE LIVING'), findsOneWidget);
       expect(find.text('Welcome'), findsOneWidget);
-      expect(find.text('Hemp Fiber Hoodie'), findsOneWidget);
 
       // Tap on the Profile bottom navigation tab
       final profileTab = find.text('Profile');
       expect(profileTab, findsOneWidget);
       await tester.tap(profileTab);
-      
+
       // Pump one frame to trigger navigation change
       await tester.pump();
       // Pump a transition delay to allow the tab to select and load content

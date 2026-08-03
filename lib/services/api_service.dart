@@ -13,9 +13,9 @@ class ApiService {
 
   /// Returns HTTP headers. Adds Authorization header when a key is present.
   static Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        if (_apiKey.isNotEmpty) 'Authorization': 'Bearer $_apiKey',
-      };
+    'Content-Type': 'application/json',
+    if (_apiKey.isNotEmpty) 'Authorization': 'Bearer $_apiKey',
+  };
 
   /// Fetches up to [limit] products from the configured store API.
   static Future<List<Product>> fetchProducts({int limit = 20}) async {

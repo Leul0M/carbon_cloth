@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../models/product.dart';
-import '../state/app_state.dart';
+import '../controllers/app_controller.dart';
 import 'details_screen.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -26,8 +27,14 @@ class _SearchScreenState extends State<SearchScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final controller = Get.find<AppController>();
+
+    // Use API products, fall back to mock list only when truly empty
+    final allProducts =
+        controller.hasProducts ? controller.products : mockProducts;
+
     // Filter products based on search query
-    var filteredProducts = mockProducts.where((product) {
+    var filteredProducts = allProducts.where((product) {
       final titleMatch = product.title.toLowerCase().contains(_searchQuery.toLowerCase());
       final categoryMatch = product.category.toLowerCase().contains(_searchQuery.toLowerCase());
       final tagMatch = product.tags.any((tag) => tag.toLowerCase().contains(_searchQuery.toLowerCase()));
@@ -322,8 +329,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildProductGridCardSearch(BuildContext context, Product product) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final appState = AppStateProvider.of(context);
-    final isFav = appState.isFavorite(product.id);
+    final controller = Get.find<AppController>();
+    final isFav = controller.isFavorite(product.id);
 
     return GestureDetector(
       onTap: () {
@@ -393,7 +400,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     right: 10,
                     child: GestureDetector(
                       onTap: () {
-                        appState.toggleFavorite(product.id);
+                        controller.toggleFavorite(product.id);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(

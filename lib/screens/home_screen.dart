@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../models/product.dart';
-import '../state/app_state.dart';
+import '../controllers/app_controller.dart';
 import 'details_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -24,13 +25,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     // Use API products, fall back to mock list only when truly empty
     final List<Product> allProducts =
-        appState.hasProducts ? appState.products : mockProducts;
+        controller.hasProducts ? controller.products : mockProducts;
 
     final List<Product> filteredProducts = allProducts.where((product) {
       if (_selectedCategory == 'All') return true;
@@ -41,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           color: Colors.green,
-          onRefresh: () => appState.fetchProducts(forceRefresh: true),
+          onRefresh: () => controller.fetchProducts(forceRefresh: true),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             child: Padding(
@@ -92,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         children: [
                           // Refresh indicator dot when loading
-                          if (appState.isLoading)
+                          if (controller.isLoading)
                             Container(
                               width: 8,
                               height: 8,
@@ -105,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           IconButton(
                             icon: const Icon(Icons.search),
                             onPressed: () {
-                              appState.changeTab(1);
+                              controller.changeTab(1);
                             },
                           ),
                           const SizedBox(width: 4),
@@ -255,11 +256,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
 
                   // ── Error banner ─────────────────────────────────────────
-                  if (appState.hasError && !appState.hasProducts)
-                    _buildErrorBanner(appState, isDark),
+                  if (controller.hasError && !controller.hasProducts)
+                    _buildErrorBanner(controller, isDark),
 
                   // ── Loading skeleton grid ────────────────────────────────
-                  if (appState.isLoading && !appState.hasProducts)
+                  if (controller.isLoading && !controller.hasProducts)
                     _buildLoadingGrid(isDark)
                   else
                     // ── Real product grid ──────────────────────────────────
@@ -294,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ── Error Banner ────────────────────────────────────────────────────────────
-  Widget _buildErrorBanner(AppState appState, bool isDark) {
+  Widget _buildErrorBanner(AppController controller, bool isDark) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(16),
@@ -319,7 +320,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           TextButton(
-            onPressed: () => appState.fetchProducts(forceRefresh: true),
+            onPressed: () => controller.fetchProducts(forceRefresh: true),
             child: Text(
               'Retry',
               style: TextStyle(color: Colors.green.shade700, fontSize: 13),
@@ -492,7 +493,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildProductGridCard(BuildContext context, Product product) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final appState = AppStateProvider.of(context);
+    final appState = Get.find<AppController>();
     final isFav = appState.isFavorite(product.id);
 
     return GestureDetector(

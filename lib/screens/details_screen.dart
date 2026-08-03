@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../models/product.dart';
-import '../state/app_state.dart';
+import '../controllers/app_controller.dart';
 
 class DetailsScreen extends StatefulWidget {
   final Product product;
@@ -18,10 +19,10 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isFav = appState.isFavorite(widget.product.id);
+    final isFav = controller.isFavorite(widget.product.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -540,7 +541,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
             // Favorites Heart Toggle Button
             GestureDetector(
               onTap: () {
-                appState.toggleFavorite(widget.product.id);
+              controller.toggleFavorite(widget.product.id);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
@@ -568,29 +569,29 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
             Expanded(
               child: GestureDetector(
-                onTap: () {
-                  appState.addToCart(widget.product, size: _selectedSize, qty: _quantity);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      backgroundColor: Colors.green.shade700,
-                      content: Row(
-                        children: [
-                          const Icon(Icons.check_circle, color: Colors.white),
-                          const SizedBox(width: 8),
-                          Text('$_quantity x ${widget.product.title} ($_selectedSize) added to Cart!'),
-                        ],
-                      ),
-                      action: SnackBarAction(
-                        label: 'View Cart',
-                        textColor: Colors.white,
-                        onPressed: () {
-                          // Pop back to main and navigate to Cart tab
-                          Navigator.popUntil(context, (route) => route.isFirst);
-                          appState.changeTab(2);
-                        },
-                      ),
+              onTap: () {
+                controller.addToCart(widget.product, size: _selectedSize, qty: _quantity);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    backgroundColor: Colors.green.shade700,
+                    content: Row(
+                      children: [
+                        const Icon(Icons.check_circle, color: Colors.white),
+                        const SizedBox(width: 8),
+                        Text('$_quantity x ${widget.product.title} ($_selectedSize) added to Cart!'),
+                      ],
                     ),
-                  );
+                    action: SnackBarAction(
+                      label: 'View Cart',
+                      textColor: Colors.white,
+                      onPressed: () {
+                        // Pop back to main and navigate to Cart tab
+                        Navigator.popUntil(context, (route) => route.isFirst);
+                        controller.changeTab(2);
+                      },
+                    ),
+                  ),
+                );
                 },
                 child: Container(
                   height: 56,

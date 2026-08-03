@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import '../state/app_state.dart';
+import 'package:get/get.dart';
+import '../controllers/app_controller.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -276,7 +277,7 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             // Light Option
                             GestureDetector(
-                              onTap: () => appState.toggleTheme(false),
+                              onTap: () => controller.toggleTheme(false),
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 150),
                                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -318,7 +319,7 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             // Dark Option
                             GestureDetector(
-                              onTap: () => appState.toggleTheme(true),
+                              onTap: () => controller.toggleTheme(true),
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 150),
                                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -433,7 +434,7 @@ class ProfileScreen extends StatelessWidget {
                             child: const Text('Log Out'),
                             onPressed: () {
                               Navigator.pop(context);
-                              appState.clearCart();
+                              controller.clearCart();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Logged out successfully.')),
                               );

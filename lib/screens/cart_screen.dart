@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import '../state/app_state.dart';
+import 'package:get/get.dart';
+import '../controllers/app_controller.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -52,19 +53,19 @@ class CartScreen extends StatelessWidget {
 
               // Cart Items List
               Expanded(
-                child: appState.cartItems.isEmpty
+                child: Obx(() => controller.cartItems.isEmpty
                     ? _buildEmptyCart(context)
                     : ListView.builder(
-                        itemCount: appState.cartItems.length,
+                        itemCount: controller.cartItems.length,
                         itemBuilder: (context, index) {
-                          final item = appState.cartItems[index];
+                          final item = controller.cartItems[index];
                           return _buildCartItemCard(context, item);
                         },
-                      ),
+                      )),
               ),
 
               // Checkout Calculations Section
-              if (appState.cartItems.isNotEmpty) _buildSummaryCard(context),
+              Obx(() => controller.cartItems.isNotEmpty ? _buildSummaryCard(context) : const SizedBox.shrink()),
             ],
           ),
         ),
@@ -74,7 +75,7 @@ class CartScreen extends StatelessWidget {
 
   // Widget builder for Empty Cart view
   Widget _buildEmptyCart(BuildContext context) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
 
     return Center(
@@ -117,7 +118,7 @@ class CartScreen extends StatelessWidget {
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () {
-              appState.changeTab(0); // Take user back to catalog Home tab
+              controller.changeTab(0); // Take user back to catalog Home tab
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green.shade800,
@@ -143,7 +144,7 @@ class CartScreen extends StatelessWidget {
 
   // Widget builder for each item inside the Cart
   Widget _buildCartItemCard(BuildContext context, CartItem item) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -238,7 +239,7 @@ class CartScreen extends StatelessWidget {
               IconButton(
                 icon: Icon(Icons.delete_outline, color: Colors.red.shade400, size: 20),
                 onPressed: () {
-                  appState.removeFromCart(item.product, size: item.size);
+                  controller.removeFromCart(item.product, size: item.size);
                 },
               ),
               Row(
@@ -246,7 +247,7 @@ class CartScreen extends StatelessWidget {
                   // Minus Button
                   GestureDetector(
                     onTap: () {
-                      appState.updateQuantity(item.product, item.size, item.quantity - 1);
+                      controller.updateQuantity(item.product, item.size, item.quantity - 1);
                     },
                     child: Container(
                       width: 28,
@@ -272,7 +273,7 @@ class CartScreen extends StatelessWidget {
                   // Plus Button
                   GestureDetector(
                     onTap: () {
-                      appState.updateQuantity(item.product, item.size, item.quantity + 1);
+                      controller.updateQuantity(item.product, item.size, item.quantity + 1);
                     },
                     child: Container(
                       width: 28,
@@ -297,7 +298,7 @@ class CartScreen extends StatelessWidget {
 
   // Widget builder for the totals calculation block at the bottom
   Widget _buildSummaryCard(BuildContext context) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -320,23 +321,23 @@ class CartScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          _buildSummaryRow(context, 'Subtotal', '\$${appState.subtotal.toStringAsFixed(2)}'),
+          _buildSummaryRow(context, 'Subtotal', '\$${controller.subtotal.toStringAsFixed(2)}'),
           const SizedBox(height: 8),
           _buildSummaryRow(
             context,
             'Carbon-Offset Shipping',
-            appState.shippingFee == 0.0 ? 'FREE' : '\$${appState.shippingFee.toStringAsFixed(2)}',
-            valueColor: appState.shippingFee == 0.0 ? Colors.green : null,
+            controller.shippingFee == 0.0 ? 'FREE' : '\$${controller.shippingFee.toStringAsFixed(2)}',
+            valueColor: controller.shippingFee == 0.0 ? Colors.green : null,
           ),
           const SizedBox(height: 8),
-          _buildSummaryRow(context, 'Eco Tax (8%)', '\$${appState.tax.toStringAsFixed(2)}'),
+          _buildSummaryRow(context, 'Eco Tax (8%)', '\$${controller.tax.toStringAsFixed(2)}'),
           const SizedBox(height: 12),
           Divider(color: theme.dividerColor.withOpacity(0.1), height: 1),
           const SizedBox(height: 12),
           _buildSummaryRow(
             context,
             'Total Amount',
-            '\$${appState.total.toStringAsFixed(2)}',
+            '\$${controller.total.toStringAsFixed(2)}',
             isBold: true,
             fontSize: 17,
           ),
@@ -437,7 +438,7 @@ class CartScreen extends StatelessWidget {
                                     const SizedBox(height: 12),
                                     Divider(color: isDark ? Colors.grey.shade900 : Colors.green.shade100, height: 1),
                                     const SizedBox(height: 12),
-                                    _buildCertificateRow(context, 'Total Paid', '\$${appState.total.toStringAsFixed(2)}'),
+                                    _buildCertificateRow(context, 'Total Paid', '\$${controller.total.toStringAsFixed(2)}'),
                                     const SizedBox(height: 8),
                                     _buildCertificateRow(context, 'CO2 Offset', '2.4 kg'),
                                     const SizedBox(height: 8),
@@ -464,8 +465,8 @@ class CartScreen extends StatelessWidget {
                                   ),
                                   onPressed: () {
                                     Navigator.pop(context);
-                                    appState.clearCart();
-                                    appState.changeTab(0);
+                                    controller.clearCart();
+                                    controller.changeTab(0);
                                   },
                                   child: const Text(
                                     'Back to Catalog',
@@ -542,14 +543,14 @@ class CartScreen extends StatelessWidget {
   }
 
   Widget _buildFreeShippingTracker(BuildContext context) {
-    final appState = AppStateProvider.of(context);
+    final controller = Get.find<AppController>();
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    if (appState.cartItems.isEmpty) return const SizedBox.shrink();
+    if (controller.cartItems.isEmpty) return const SizedBox.shrink();
 
     const double threshold = 100.0;
-    final double subtotal = appState.subtotal;
+    final double subtotal = controller.subtotal;
     final double progress = (subtotal / threshold).clamp(0.0, 1.0);
     final double remaining = threshold - subtotal;
     final isFree = subtotal >= threshold;
