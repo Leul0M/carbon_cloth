@@ -29,7 +29,10 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 12.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -46,7 +49,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           decoration: BoxDecoration(
                             color: Colors.green.shade50,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.green.shade300, width: 1.5),
+                            border: Border.all(
+                              color: Colors.green.shade300,
+                              width: 1.5,
+                            ),
                           ),
                           child: const Center(
                             child: Icon(
@@ -97,7 +103,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.2,
-                    color: isDark ? Colors.green.shade300 : Colors.green.shade700,
+                    color: isDark
+                        ? Colors.green.shade300
+                        : Colors.green.shade700,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -110,7 +118,97 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: theme.textTheme.headlineMedium?.color,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+
+                // Premium Carbon Offset Dashboard Banner
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? [const Color(0xFF1B4D22), const Color(0xFF0F2011)]
+                          : [Colors.green.shade800, Colors.green.shade900],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.green.withOpacity(isDark ? 0.15 : 0.2),
+                        blurRadius: 15,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Your Green Impact',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            const Text(
+                              '14.8 kg CO2 Saved',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'You have offset the equivalent of planting 4 trees this month!',
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.85),
+                                fontSize: 12,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      // Circular Progress Indicator for Goal
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: 60,
+                            height: 60,
+                            child: CircularProgressIndicator(
+                              value: 0.74,
+                              strokeWidth: 6,
+                              backgroundColor: Colors.white.withOpacity(0.15),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Colors.greenAccent,
+                              ),
+                            ),
+                          ),
+                          const Text(
+                            '74%',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
 
                 // Horizontal Categories Selector
                 SizedBox(
@@ -127,33 +225,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // Products Vertical List
-                ListView.builder(
+                // Products 2-Column Grid List
+                GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 0.64,
+                  ),
                   itemCount: filteredProducts.length,
                   itemBuilder: (context, index) {
                     final product = filteredProducts[index];
-                    return _buildProductCard(context, product);
+                    return _buildProductGridCard(context, product);
                   },
                 ),
                 const SizedBox(height: 20),
               ],
             ),
           ),
-        ),
-      ),
-      // Floating Cart Button
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          appState.changeTab(2); // Navigate to Cart Tab
-        },
-        backgroundColor: isDark ? Colors.green.shade800 : Colors.black,
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: const Icon(
-          Icons.shopping_cart_outlined,
-          color: Colors.white,
         ),
       ),
     );
@@ -209,10 +300,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Widget builder for a single product list item card
-  Widget _buildProductCard(BuildContext context, Product product) {
+  Widget _buildProductGridCard(BuildContext context, Product product) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final appState = AppStateProvider.of(context);
+    final isFav = appState.isFavorite(product.id);
 
     return GestureDetector(
       onTap: () {
@@ -224,133 +316,232 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
       child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        height: 120,
         decoration: BoxDecoration(
-          color: isDark ? Colors.grey.shade900 : Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(16),
+          color: isDark ? Colors.grey.shade900 : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isDark ? Colors.grey.shade800 : Colors.grey.shade100,
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.02),
+              color: Colors.black.withOpacity(isDark ? 0.1 : 0.02),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Left Image Section
-            ClipRRect(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                bottomLeft: Radius.circular(16),
-              ),
-              child: Image.network(
-                product.imageUrl,
-                width: 120,
-                height: 120,
-                fit: product.id == 'cotton-tee' ? BoxFit.cover : BoxFit.cover,
-                loadingBuilder: (context, child, loadingProgress) {
-                  if (loadingProgress == null) return child;
-                  return Container(
-                    width: 120,
-                    color: Colors.grey.shade200,
-                    child: const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 120,
-                    color: Colors.grey.shade300,
-                    child: const Icon(Icons.image_not_supported, color: Colors.grey),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-
-            // Right Product Info Section
+            // Image Stack
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Top line: Category tag & Rating
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.green.shade900.withOpacity(0.4) : const Color(0xFFE8F5E9),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            product.category,
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? Colors.green.shade300 : const Color(0xFF2E7D32),
-                            ),
-                          ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(20),
+                        topRight: Radius.circular(20),
+                      ),
+                      child: Hero(
+                        tag: 'product-image-${product.id}',
+                        child: Image.network(
+                          product.imageUrl,
+                          fit: BoxFit.cover,
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Container(
+                              color: isDark
+                                  ? Colors.grey.shade900
+                                  : Colors.grey.shade100,
+                              child: const Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            );
+                          },
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: Colors.grey.shade300,
+                              child: const Icon(
+                                Icons.image_not_supported,
+                                color: Colors.grey,
+                              ),
+                            );
+                          },
                         ),
-                        Row(
+                      ),
+                    ),
+                  ),
+                  // Favorite Heart Action overlay
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: GestureDetector(
+                      onTap: () {
+                        appState.toggleFavorite(product.id);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              isFav
+                                  ? 'Removed from favorites'
+                                  : 'Added to favorites!',
+                            ),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? Colors.black45
+                              : Colors.white.withOpacity(0.9),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isFav ? Icons.favorite : Icons.favorite_border,
+                          color: isFav
+                              ? Colors.red
+                              : (isDark ? Colors.white : Colors.black87),
+                          size: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Eco Badge overlay
+                  if (product.isCarbonNeutral)
+                    Positioned(
+                      bottom: 10,
+                      left: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.green.shade800.withOpacity(0.85),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.star, color: Colors.amber, size: 14),
-                            const SizedBox(width: 2),
+                            Icon(Icons.eco, size: 10, color: Colors.white),
+                            SizedBox(width: 4),
                             Text(
-                              '${product.rating}',
+                              'CO2 Neutral',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: 9,
                                 fontWeight: FontWeight.bold,
-                                color: theme.textTheme.bodyMedium?.color,
+                                color: Colors.white,
                               ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-
-                    // Middle line: Product Title
-                    Text(
-                      product.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Inter',
-                        color: theme.textTheme.titleMedium?.color,
                       ),
                     ),
+                ],
+              ),
+            ),
 
-                    // Product brief description snippet
-                    Text(
-                      product.description,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.hintColor.withOpacity(0.7),
+            // Product Info Section
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Category tag & Rating row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        product.category.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          color: isDark
+                              ? Colors.green.shade300
+                              : const Color(0xFF2E7D32),
+                        ),
                       ),
-                    ),
+                      Row(
+                        children: [
+                          const Icon(Icons.star, color: Colors.amber, size: 12),
+                          const SizedBox(width: 2),
+                          Text(
+                            '${product.rating}',
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
 
-                    // Bottom line: Price
-                    Text(
-                      '\$${product.price.toStringAsFixed(2)}',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: 'Inter',
-                        color: theme.textTheme.titleMedium?.color,
-                      ),
+                  // Product Title
+                  Text(
+                    product.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Inter',
+                      color: theme.textTheme.titleMedium?.color,
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 4),
+
+                  // Price row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '\$${product.price.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          fontFamily: 'Inter',
+                          color: theme.textTheme.titleMedium?.color,
+                        ),
+                      ),
+                      // Footprint badge
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? Colors.green.shade900.withOpacity(0.3)
+                              : const Color(0xFFE8F5E9),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.green.shade900
+                                : Colors.green.shade100,
+                            width: 0.5,
+                          ),
+                        ),
+                        child: Text(
+                          product.carbonImpactBadge,
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: isDark
+                                ? Colors.green.shade300
+                                : const Color(0xFF2E7D32),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],

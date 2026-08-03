@@ -146,6 +146,102 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
+
+                // Sustainability Dashboard Card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.grey.shade900 : Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
+                        blurRadius: 15,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'ECO-DASHBOARD',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                              color: isDark ? Colors.green.shade300 : Colors.green.shade900,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.green.shade900.withOpacity(0.3) : Colors.green.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.star, color: isDark ? Colors.green.shade300 : Colors.green.shade900, size: 12),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Level 4 Eco',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: isDark ? Colors.green.shade300 : Colors.green.shade900,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _buildDashboardStat('14.8 kg', 'CO2 Offset', Icons.eco, Colors.green),
+                          _buildDashboardStat('4', 'Trees Planted', Icons.park, Colors.brown),
+                          _buildDashboardStat('A+', 'Avg Grade', Icons.workspace_premium, Colors.amber),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Divider(color: theme.dividerColor.withOpacity(0.1), height: 1),
+                      const SizedBox(height: 16),
+                      // Badges Section
+                      Text(
+                        'Earned Badges',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: theme.textTheme.titleMedium?.color,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _buildBadgeIcon('🌱 Pioneer', 'Carbon offset pioneer', isDark),
+                            const SizedBox(width: 8),
+                            _buildBadgeIcon('👕 Circular', 'Circular design supporter', isDark),
+                            const SizedBox(width: 8),
+                            _buildBadgeIcon('💧 EcoSaver', 'Saved 10k+ liters water', isDark),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 32),
 
                 // App Preferences section
@@ -460,6 +556,56 @@ class ProfileScreen extends StatelessWidget {
               color: theme.hintColor.withOpacity(0.5),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashboardStat(String value, String label, IconData icon, Color color) {
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 24),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            fontFamily: 'Inter',
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            color: Colors.grey,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBadgeIcon(String label, String tooltip, bool isDark) {
+    return Tooltip(
+      message: tooltip,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isDark ? Colors.black38 : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? Colors.grey.shade800 : Colors.grey.shade200,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: isDark ? Colors.grey.shade300 : Colors.black87,
+          ),
         ),
       ),
     );
