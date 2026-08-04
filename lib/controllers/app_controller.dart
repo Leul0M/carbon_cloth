@@ -294,9 +294,8 @@ class AppController extends GetxController {
     // If we already have products and we aren't forcing a refresh, skip the API call
     if (products.isNotEmpty && !forceRefresh) return;
 
-    if (products.isEmpty) {
-      loadState.value = ProductLoadState.loading;
-    }
+    // Always show loading state when actively fetching
+    loadState.value = ProductLoadState.loading;
     errorMessage.value = '';
 
     try {
@@ -309,6 +308,7 @@ class AppController extends GetxController {
       loadState.value = ProductLoadState.loaded;
     } catch (e) {
       errorMessage.value = e.toString();
+      debugPrint('fetchProducts error: $e');
       
       // If we don't have products in memory, try to load from SQLite cache
       if (products.isEmpty) {
@@ -322,7 +322,7 @@ class AppController extends GetxController {
           loadState.value = ProductLoadState.error;
         }
       } else {
-        // Keep the displayed cached products and mark as error to allow error banner display
+        // Keep the displayed products and mark as error to allow retry
         loadState.value = ProductLoadState.error;
       }
     }
