@@ -20,7 +20,9 @@ class ApiService {
   /// Fetches up to [limit] products from the configured store API.
   static Future<List<Product>> fetchProducts({int limit = 20}) async {
     final uri = Uri.parse('$_baseUrl/products?limit=$limit');
-    final response = await http.get(uri, headers: _headers);
+    final response = await http
+        .get(uri, headers: _headers)
+        .timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200) {
       final List<dynamic> jsonList =
@@ -31,6 +33,77 @@ class ApiService {
     } else {
       throw Exception(
         'Failed to load products (HTTP ${response.statusCode}) from $_baseUrl',
+      );
+    }
+  }
+
+  /// Sends a POST request to login the user. Returns the JWT token on success.
+  static Future<String> login(String username, String password) async {
+    final uri = Uri.parse('$_baseUrl/auth/login');
+    final response = await http
+        .post(
+          uri,
+          headers: _headers,
+          body: json.encode({
+            'username': username,
+            'password': password,
+          }),
+        )
+        .timeout(const Duration(seconds: 10));
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body) as Map<String, dynamic>;
+      final token = data['token'] as String?;
+      if (token != null) {
+        return token;
+      }
+      throw Exception('Invalid response format: token not found');
+    } else {
+      throw Exception(
+        'Authentication failed (HTTP ${response.statusCode}): ${response.body}',
+      );
+    }
+  }
+
+  /// Sends a POST request to register a new user. Returns the registered user details.
+  static Future<Map<String, dynamic>> register({
+    required String email,
+    required String username,
+    required String password,
+    required String firstName,
+    required String lastName,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/users');
+    final response = await http.post(
+      uri,
+      headers: _headers,
+      body: json.encode({
+        'email': email,
+        'username': username,
+        'password': password,
+        'name': {
+          'firstname': firstName,
+          'lastname': lastName,
+        },
+        'address': {
+          'city': 'Denver',
+          'street': '95 nelson st',
+          'number': 56,
+          'zipcode': '129-114',
+          'geolocation': {
+            'lat': '-37.3159',
+            'long': '81.1496',
+          },
+        },
+        'phone': '1-570-236-7033',
+      }),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return json.decode(response.body) as Map<String, dynamic>;
+    } else {
+      throw Exception(
+        'Registration failed (HTTP ${response.statusCode}): ${response.body}',
       );
     }
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'controllers/app_controller.dart';
+import 'screens/login_screen.dart';
 import 'screens/main_navigation_screen.dart';
 
 Future<void> main() async {
@@ -74,7 +75,11 @@ class MyApp extends StatelessWidget {
           hintColor: Colors.grey.shade500,
           fontFamily: 'Inter',
         ),
-        home: const MainNavigationScreen(),
+        home: Obx(
+          () => controller.isLoggedIn.value
+              ? const MainNavigationScreen()
+              : const LoginScreen(),
+        ),
       ),
     );
   }

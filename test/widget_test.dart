@@ -5,11 +5,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:e_com/main.dart';
 import 'package:e_com/controllers/app_controller.dart';
+import 'package:e_com/models/user.dart';
 
 void main() {
   setUp(() {
     // Register the AppController for each test
-    Get.put<AppController>(AppController(), permanent: true);
+    final controller = Get.put<AppController>(AppController(), permanent: true);
+    // Pre-authenticate the user so the smoke test loads the home and profile tabs properly
+    controller.isLoggedIn.value = true;
+    controller.currentUser.value = User(
+      id: 'mock_test_id',
+      username: 'alexr',
+      email: 'Sustainability Advocate', // Mocks subtitle expectations
+      firstName: 'Alex',
+      lastName: 'Riveria',
+      token: 'mock_token',
+    );
   });
 
   tearDown(() {

@@ -29,15 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Use API products, fall back to mock list only when truly empty
-    final List<Product> allProducts =
-        controller.hasProducts ? controller.products : mockProducts;
-
-    final List<Product> filteredProducts = allProducts.where((product) {
-      if (_selectedCategory == 'All') return true;
-      return product.category.toUpperCase() == _selectedCategory.toUpperCase();
-    }).toList();
-
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
@@ -93,16 +84,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       Row(
                         children: [
                           // Refresh indicator dot when loading
-                          if (controller.isLoading)
-                            Container(
-                              width: 8,
-                              height: 8,
-                              margin: const EdgeInsets.only(right: 8),
-                              decoration: const BoxDecoration(
-                                color: Colors.green,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
+                          Obx(() => controller.isLoading
+                              ? Container(
+                                  width: 8,
+                                  height: 8,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.green,
+                                    shape: BoxShape.circle,
+                                  ),
+                                )
+                              : const SizedBox.shrink()),
                           IconButton(
                             icon: const Icon(Icons.search),
                             onPressed: () {
@@ -255,35 +247,51 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // ── Error banner ─────────────────────────────────────────
-                  if (controller.hasError)
-                    _buildErrorBanner(controller, isDark),
+                  // ── Error banner / Loading / Product grid (reactive) ─────
+                  Obx(() {
+                    // Use API products, fall back to mock list only when truly empty
+                    final List<Product> allProducts =
+                        controller.hasProducts ? controller.products : mockProducts;
 
-                  // ── Loading skeleton grid ────────────────────────────────
-                  if (controller.isLoading && !controller.hasProducts)
-                    _buildLoadingGrid(isDark)
-                  else
-                    // ── Real product grid ──────────────────────────────────
-                    filteredProducts.isEmpty
-                        ? _buildEmptyState(isDark)
-                        : GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 16,
-                              mainAxisSpacing: 16,
-                              childAspectRatio: 0.64,
-                            ),
-                            itemCount: filteredProducts.length,
-                            itemBuilder: (context, index) {
-                              return _buildProductGridCard(
-                                context,
-                                filteredProducts[index],
-                              );
-                            },
-                          ),
+                    final List<Product> filteredProducts = allProducts.where((product) {
+                      if (_selectedCategory == 'All') return true;
+                      return product.category.toUpperCase() == _selectedCategory.toUpperCase();
+                    }).toList();
+
+                    return Column(
+                      children: [
+                        // ── Error banner ───────────────────────────────────
+                        if (controller.hasError)
+                          _buildErrorBanner(controller, isDark),
+
+                        // ── Loading skeleton grid ──────────────────────────
+                        if (controller.isLoading && !controller.hasProducts)
+                          _buildLoadingGrid(isDark)
+                        else
+                          // ── Real product grid ────────────────────────────
+                          filteredProducts.isEmpty
+                              ? _buildEmptyState(isDark)
+                              : GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 16,
+                                    mainAxisSpacing: 16,
+                                    childAspectRatio: 0.64,
+                                  ),
+                                  itemCount: filteredProducts.length,
+                                  itemBuilder: (context, index) {
+                                    return _buildProductGridCard(
+                                      context,
+                                      filteredProducts[index],
+                                    );
+                                  },
+                                ),
+                      ],
+                    );
+                  }),
                   const SizedBox(height: 20),
                 ],
               ),

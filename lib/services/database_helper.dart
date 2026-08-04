@@ -34,8 +34,9 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
   }
 
@@ -66,6 +67,43 @@ class DatabaseHelper {
         PRIMARY KEY (product_id, size)
       )
     ''');
+
+    await db.execute('''
+      CREATE TABLE users (
+        username TEXT PRIMARY KEY,
+        email TEXT,
+        password TEXT,
+        firstName TEXT,
+        lastName TEXT
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE session (
+        key TEXT PRIMARY KEY,
+        value TEXT
+      )
+    ''');
+  }
+
+  static Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+          username TEXT PRIMARY KEY,
+          email TEXT,
+          password TEXT,
+          firstName TEXT,
+          lastName TEXT
+        )
+      ''');
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS session (
+          key TEXT PRIMARY KEY,
+          value TEXT
+        )
+      ''');
+    }
   }
 
   // ─── Products Operations ───────────────────────────────────────────────────
@@ -167,5 +205,73 @@ class DatabaseHelper {
   static Future<void> clearCart() async {
     final db = await database;
     await db.delete('cart');
+  }
+
+  // ─── Auth Operations ────────────────────────────────────────────────────────
+
+  static Future<void> saveLocalUser(
+    String username,
+    String email,
+    String password,
+    String firstName,
+    String lastName,
+  ) async {
+    final db = await database;
+    await db.insert(
+      'users',
+      {
+        'username': username,
+        'email': email,
+        'password': password,
+        'firstName': firstName,
+        'lastName': lastName,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  static Future<Map<String, dynamic>?> getLocalUser(String username) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'users',
+      where: 'username = ?',
+      whereArgs: [username],
+      limit: 1,
+    );
+    if (maps.isEmpty) return null;
+    return maps.first;
+  }
+
+  static Future<void> saveSession(String sessionJson) async {
+    final db = await database;
+    await db.insert(
+      'session',
+      {
+        'key': 'user',
+        'value': sessionJson,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  static Future<String?> getSession() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'session',
+      where: 'key = ?',
+      whereArgs: ['user'],
+      limit: 1,
+    );
+    if (maps.isEmpty) return null;
+    return maps.first['value'] as String?;
+  }
+
+  static Future<void> clearSession() async {
+    final db = await database;
+    await db.delete(
+      'session',
+      where: 'key = ?',
+      whereArgs: ['user'],
+    );
   }
 }

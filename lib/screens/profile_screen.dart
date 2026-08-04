@@ -11,8 +11,10 @@ class ProfileScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
-      body: SafeArea(
+    return Obx(() {
+      final user = controller.currentUser.value;
+      return Scaffold(
+        body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
@@ -87,7 +89,7 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       // User Name
                       Text(
-                        'Alex Riveria',
+                        user != null ? '${user.firstName} ${user.lastName}' : 'Alex Riveria',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -98,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       // Sustainability Advocate subtitle
                       Text(
-                        'Sustainability Advocate',
+                        user != null ? user.email : 'Sustainability Advocate',
                         style: TextStyle(
                           fontSize: 14,
                           color: theme.hintColor.withOpacity(0.7),
@@ -432,12 +434,14 @@ class ProfileScreen extends StatelessWidget {
                           TextButton(
                             style: TextButton.styleFrom(foregroundColor: Colors.red),
                             child: const Text('Log Out'),
-                            onPressed: () {
+                            onPressed: () async {
                               Navigator.pop(context);
-                              controller.clearCart();
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Logged out successfully.')),
-                              );
+                              await controller.logout();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Logged out successfully.')),
+                                );
+                              }
                             },
                           ),
                         ],
@@ -495,6 +499,7 @@ class ProfileScreen extends StatelessWidget {
         ),
       ),
     );
+    });
   }
 
   Widget _buildSectionHeader(String title) {
